@@ -78,8 +78,8 @@ RUN mkdir -p \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Remove prompt files if they accidentally get included
-RUN rm -f prompt*.txt
+# Remove prompt files if they accidentally get included and clear any stale bootstrap cache
+RUN rm -f prompt*.txt && rm -f bootstrap/cache/*.php
 
 # Entrypoint: auto-migrate, seed, cache, then start FPM
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

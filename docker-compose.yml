@@ -14,7 +14,7 @@ services:
       - APP_ENV=local
       - APP_DEBUG=true
       - APP_URL=http://localhost:8080
-      - APP_KEY=${APP_KEY:-}
+      - APP_KEY=base64:2obhwgKLwvldREVy1XAKcdlKaJeovq4mXek0iRZ28kE=
       - DB_CONNECTION=pgsql
       - DB_HOST=db
       - DB_PORT=5432
@@ -39,8 +39,8 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro,z
+      - ./public:/var/www/html/public:ro,z
     depends_on:
       - app
     networks:
@@ -61,9 +61,9 @@ services:
       - "5433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U invenio -d invenio_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      interval: 3s
+      timeout: 3s
+      retries: 15
     networks:
       - invenio-net
 
