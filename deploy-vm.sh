@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-VM_HOST="invenio-vm"
+VM_HOST="${VM_HOST:-fiemas@10.10.10.101}"
 VM_DEST="/var/www/invenio"
 LOCAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
