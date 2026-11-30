@@ -17,6 +17,17 @@
         </a>
     </div>
 
+    @if($errors->any())
+    <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+        <p class="font-bold mb-1">Mohon perbaiki kesalahan berikut:</p>
+        <ul class="list-disc list-inside space-y-0.5">
+            @foreach($errors->all() as $err)
+                <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
     <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="space-y-5">
         @csrf
         @method('PUT')
@@ -25,19 +36,22 @@
             <div>
                 <label class="block text-xs font-semibold text-[#575A5E] mb-1">Kode Khusus Kategori *</label>
                 <input type="text" name="code" value="{{ old('code', $category->code) }}" required
-                       class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340] font-mono uppercase">
+                       class="w-full px-3.5 py-2 text-xs rounded-lg border {{ $errors->has('code') ? 'border-red-400 bg-red-50' : 'border-[#95A3A4]/40' }} focus:border-[#4E5340] font-mono uppercase">
+                @error('code')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-[#575A5E] mb-1">Nama Kategori *</label>
                 <input type="text" name="name" value="{{ old('name', $category->name) }}" required
-                       class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340]">
+                       class="w-full px-3.5 py-2 text-xs rounded-lg border {{ $errors->has('name') ? 'border-red-400 bg-red-50' : 'border-[#95A3A4]/40' }} focus:border-[#4E5340]">
+                @error('name')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-[#575A5E] mb-1">Deskripsi Singkat</label>
                 <textarea name="description" rows="3"
                           class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340]">{{ old('description', $category->description) }}</textarea>
+                @error('description')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
             </div>
         </div>
 

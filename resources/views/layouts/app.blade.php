@@ -66,16 +66,37 @@
                             </a>
                         @elseif(auth()->user()->isAdmin())
                             <!-- Master Data Links -->
-                            <div class="relative group">
-                                <button class="px-3 py-2 rounded-md flex items-center gap-1 text-[#B7D1DA] hover:bg-[#697268]/50 hover:text-white transition {{ request()->routeIs('admin.sites.*', 'admin.users.*', 'admin.categories.*', 'admin.types.*') ? 'bg-[#4E5340] text-[#F4F7F5]' : '' }}">
+                            <div class="relative" id="masterDataDropdown">
+                                <button type="button" 
+                                        id="masterDataToggle"
+                                        class="px-3 py-2 rounded-md flex items-center gap-1 transition {{ request()->routeIs('admin.sites.*', 'admin.users.*', 'admin.categories.*', 'admin.types.*') ? 'bg-[#4E5340] text-[#F4F7F5]' : 'text-[#B7D1DA] hover:bg-[#697268]/50 hover:text-white' }}">
                                     <span>Master Data</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-200" id="masterDataIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                 </button>
-                                <div class="absolute left-0 mt-1 w-48 bg-[#222823] border border-[#697268] rounded-lg shadow-lg py-1.5 hidden group-hover:block z-50">
-                                    <a href="{{ route('admin.sites.index') }}" class="block px-4 py-2 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white">🏢 Sites / Lokasi</a>
-                                    <a href="{{ route('admin.users.index') }}" class="block px-4 py-2 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white">👥 User & Karyawan</a>
-                                    <a href="{{ route('admin.categories.index') }}" class="block px-4 py-2 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white">📁 Kategori Barang</a>
-                                    <a href="{{ route('admin.types.index') }}" class="block px-4 py-2 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white">🏷️ Jenis & Spek Barang</a>
+                                <div id="masterDataMenu" 
+                                     class="absolute left-0 top-full pt-1 w-52 hidden z-50">
+                                    <div class="bg-[#222823] border border-[#697268] rounded-xl shadow-2xl py-1.5 overflow-hidden">
+                                        <a href="{{ route('admin.sites.index') }}" 
+                                           class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white transition {{ request()->routeIs('admin.sites.*') ? 'bg-[#4E5340] font-bold text-white' : '' }}">
+                                            <span>🏢</span>
+                                            <span>Sites / Lokasi</span>
+                                        </a>
+                                        <a href="{{ route('admin.users.index') }}" 
+                                           class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white transition {{ request()->routeIs('admin.users.*') ? 'bg-[#4E5340] font-bold text-white' : '' }}">
+                                            <span>👥</span>
+                                            <span>User & Karyawan</span>
+                                        </a>
+                                        <a href="{{ route('admin.categories.index') }}" 
+                                           class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white transition {{ request()->routeIs('admin.categories.*') ? 'bg-[#4E5340] font-bold text-white' : '' }}">
+                                            <span>📁</span>
+                                            <span>Kategori Barang</span>
+                                        </a>
+                                        <a href="{{ route('admin.types.index') }}" 
+                                           class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-[#E2E8DD] hover:bg-[#4E5340] hover:text-white transition {{ request()->routeIs('admin.types.*') ? 'bg-[#4E5340] font-bold text-white' : '' }}">
+                                            <span>🏷️</span>
+                                            <span>Jenis & Spek Barang</span>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
 
@@ -185,6 +206,59 @@
             &copy; {{ date('Y') }} <strong>Invenio</strong> — IT Asset Management System.
         </div>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdown = document.getElementById('masterDataDropdown');
+            const toggle = document.getElementById('masterDataToggle');
+            const menu = document.getElementById('masterDataMenu');
+            const icon = document.getElementById('masterDataIcon');
+
+            if (dropdown && toggle && menu) {
+                let isMenuOpen = false;
+
+                function openMenu() {
+                    menu.classList.remove('hidden');
+                    if (icon) icon.classList.add('rotate-180');
+                    isMenuOpen = true;
+                }
+
+                function closeMenu() {
+                    menu.classList.add('hidden');
+                    if (icon) icon.classList.remove('rotate-180');
+                    isMenuOpen = false;
+                }
+
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (isMenuOpen) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                });
+
+                let timeout;
+                dropdown.addEventListener('mouseenter', function() {
+                    clearTimeout(timeout);
+                    openMenu();
+                });
+
+                dropdown.addEventListener('mouseleave', function() {
+                    timeout = setTimeout(function() {
+                        closeMenu();
+                    }, 150);
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!dropdown.contains(e.target)) {
+                        closeMenu();
+                    }
+                });
+            }
+        });
+    </script>
 
     @stack('scripts')
 </body>

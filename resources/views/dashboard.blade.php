@@ -249,6 +249,65 @@
             </a>
         </div>
 
+        <!-- Master Data Quick Navigation -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs font-bold text-[#575A5E] uppercase tracking-wider">
+                    Kelola Master Data Perusahaan
+                </h2>
+                <span class="text-[11px] text-[#95A3A4]">Sites, Staf, Kategori, & Template Spek</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <a href="{{ route('admin.sites.index') }}" 
+                   class="p-4 rounded-2xl bg-white border border-[#E2E8DD] hover:border-[#4E5340] shadow-sm transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl group-hover:scale-110 transition-transform">🏢</span>
+                        <div>
+                            <h3 class="text-xs font-bold text-[#08090A]">Sites / Lokasi</h3>
+                            <p class="text-[10px] text-[#575A5E]">{{ number_format($stats['total_sites'] ?? 0) }} lokasi terdaftar</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-[#95A3A4] group-hover:text-[#4E5340]">&rarr;</span>
+                </a>
+
+                <a href="{{ route('admin.users.index') }}" 
+                   class="p-4 rounded-2xl bg-white border border-[#E2E8DD] hover:border-[#4E5340] shadow-sm transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl group-hover:scale-110 transition-transform">👥</span>
+                        <div>
+                            <h3 class="text-xs font-bold text-[#08090A]">User & Karyawan</h3>
+                            <p class="text-[10px] text-[#575A5E]">{{ number_format($stats['total_users'] ?? 0) }} staf & admin</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-[#95A3A4] group-hover:text-[#4E5340]">&rarr;</span>
+                </a>
+
+                <a href="{{ route('admin.categories.index') }}" 
+                   class="p-4 rounded-2xl bg-white border border-[#E2E8DD] hover:border-[#4E5340] shadow-sm transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl group-hover:scale-110 transition-transform">📁</span>
+                        <div>
+                            <h3 class="text-xs font-bold text-[#08090A]">Kategori Barang</h3>
+                            <p class="text-[10px] text-[#575A5E]">Kelola kategori</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-[#95A3A4] group-hover:text-[#4E5340]">&rarr;</span>
+                </a>
+
+                <a href="{{ route('admin.types.index') }}" 
+                   class="p-4 rounded-2xl bg-white border border-[#E2E8DD] hover:border-[#4E5340] shadow-sm transition flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl group-hover:scale-110 transition-transform">🏷️</span>
+                        <div>
+                            <h3 class="text-xs font-bold text-[#08090A]">Jenis & Spek</h3>
+                            <p class="text-[10px] text-[#575A5E]">Template spesifikasi</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-[#95A3A4] group-hover:text-[#4E5340]">&rarr;</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Two Column: Recent Assets & Recent Mutations -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 

@@ -8,6 +8,7 @@ use App\Models\AssetSpecField;
 use App\Models\AssetType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AssetTypeController extends Controller
 {
@@ -41,9 +42,17 @@ class AssetTypeController extends Controller
 
     public function store(Request $request)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'asset_category_id' => ['required', 'exists:asset_categories,id'],
-            'code'              => ['required', 'string', 'max:50'],
+            'asset_category_id' => [
+                'required',
+                Rule::exists('asset_categories', 'id')->where('tenant_id', $tenantId),
+            ],
+            'code'              => [
+                'required', 'string', 'max:50',
+                Rule::unique('asset_types', 'code')->where('tenant_id', $tenantId),
+            ],
             'name'              => ['required', 'string', 'max:255'],
             'description'       => ['nullable', 'string'],
 
@@ -98,9 +107,17 @@ class AssetTypeController extends Controller
 
     public function update(Request $request, AssetType $type)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'asset_category_id' => ['required', 'exists:asset_categories,id'],
-            'code'              => ['required', 'string', 'max:50'],
+            'asset_category_id' => [
+                'required',
+                Rule::exists('asset_categories', 'id')->where('tenant_id', $tenantId),
+            ],
+            'code'              => [
+                'required', 'string', 'max:50',
+                Rule::unique('asset_types', 'code')->where('tenant_id', $tenantId)->ignore($type->id),
+            ],
             'name'              => ['required', 'string', 'max:255'],
             'description'       => ['nullable', 'string'],
 

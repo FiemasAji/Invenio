@@ -19,6 +19,29 @@
         </a>
     </div>
 
+    @if($errors->any())
+    <div class="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+        <p class="font-bold mb-1">Mohon perbaiki kesalahan berikut:</p>
+        <ul class="list-disc list-inside space-y-0.5">
+            @foreach($errors->all() as $err)
+                <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
+    @if($categories->isEmpty())
+    <div class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="text-base">⚠️</span>
+            <span>Belum ada Kategori Barang terdaftar. Buat kategori terlebih dahulu sebelum menambahkan jenis barang.</span>
+        </div>
+        <a href="{{ route('admin.categories.create') }}" class="underline font-bold text-[#4E5340]">
+            Tambah Kategori &rarr;
+        </a>
+    </div>
+    @endif
+
     <form method="POST" action="{{ route('admin.types.store') }}" class="space-y-6">
         @csrf
 
@@ -31,7 +54,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-[#575A5E] mb-1">Kategori Induk *</label>
-                    <select name="asset_category_id" required class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340]">
+                    <select name="asset_category_id" required 
+                            class="w-full px-3.5 py-2 text-xs rounded-lg border {{ $errors->has('asset_category_id') ? 'border-red-400 bg-red-50' : 'border-[#95A3A4]/40' }} focus:border-[#4E5340]">
                         <option value="">-- Pilih Kategori --</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ old('asset_category_id') == $cat->id ? 'selected' : '' }}>
@@ -39,20 +63,23 @@
                             </option>
                         @endforeach
                     </select>
+                    @error('asset_category_id')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-[#575A5E] mb-1">Kode Khusus Jenis *</label>
                     <input type="text" name="code" value="{{ old('code') }}" required
-                           class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340] font-mono uppercase"
+                           class="w-full px-3.5 py-2 text-xs rounded-lg border {{ $errors->has('code') ? 'border-red-400 bg-red-50' : 'border-[#95A3A4]/40' }} focus:border-[#4E5340] font-mono uppercase"
                            placeholder="Contoh: TYP-LPT">
+                    @error('code')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
                 </div>
             </div>
 
             <div>
                 <label class="block text-xs font-semibold text-[#575A5E] mb-1">Nama Jenis Barang *</label>
                 <input type="text" name="name" value="{{ old('name') }}" required
-                       class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340]"
+                       class="w-full px-3.5 py-2 text-xs rounded-lg border {{ $errors->has('name') ? 'border-red-400 bg-red-50' : 'border-[#95A3A4]/40' }} focus:border-[#4E5340]"
                        placeholder="Contoh: Laptop / Notebook">
+                @error('name')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
@@ -60,6 +87,7 @@
                 <textarea name="description" rows="2"
                           class="w-full px-3.5 py-2 text-xs rounded-lg border border-[#95A3A4]/40 focus:border-[#4E5340]"
                           placeholder="Keterangan singkat jenis barang...">{{ old('description') }}</textarea>
+                @error('description')<p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>@enderror
             </div>
         </div>
 
@@ -71,7 +99,7 @@
                         Parameter Spesifikasi Kustom (Custom Template)
                     </h2>
                     <p class="text-[11px] text-[#575A5E]">
-                        Tentukan field spesifikasi yang wajib/bebas diisi saat mendaftarkan item aset jenis ini.
+                        Tentukan field spesifikasi yang dapat diisi bebas (teks, angka, atau dropdown pilihan) saat input barang jenis ini.
                     </p>
                 </div>
                 <button type="button" id="btnAddSpec"
@@ -84,13 +112,13 @@
                 <!-- Baris default contoh -->
                 <div class="spec-row grid grid-cols-12 gap-2 p-3 rounded-xl bg-[#F4F7F5] border border-[#E2E8DD] items-center">
                     <div class="col-span-4">
-                        <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Nama Parameter *</label>
-                        <input type="text" name="specs[0][name]" value="Processor" required
+                        <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Nama Parameter</label>
+                        <input type="text" name="specs[0][name]" value="{{ old('specs.0.name', 'Spesifikasi') }}"
                                class="w-full px-2.5 py-1.5 text-xs rounded border border-[#95A3A4]/40 focus:border-[#4E5340]"
-                               placeholder="Misal: Processor">
+                               placeholder="Misal: Processor, RAM, Ukuran">
                     </div>
                     <div class="col-span-3">
-                        <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Tipe Input *</label>
+                        <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Tipe Input</label>
                         <select name="specs[0][type]" onchange="toggleOptions(this)"
                                 class="w-full px-2 py-1.5 text-xs rounded border border-[#95A3A4]/40 focus:border-[#4E5340]">
                             <option value="text">Teks Bebas</option>
@@ -105,7 +133,7 @@
                                placeholder="Opsi A, Opsi B">
                     </div>
                     <div class="col-span-1 text-center pt-3">
-                        <button type="button" onclick="removeSpec(this)" class="text-red-500 hover:text-red-700 font-bold text-base">&times;</button>
+                        <button type="button" onclick="removeSpec(this)" class="text-red-500 hover:text-red-700 font-bold text-base" title="Hapus baris">&times;</button>
                     </div>
                 </div>
             </div>
@@ -142,7 +170,10 @@
         if (rows.length > 1) {
             btn.closest('.spec-row').remove();
         } else {
-            alert('Minimal harus ada 1 parameter spesifikasi!');
+            // Jika tinggal 1 baris, kosongkan saja nilainya
+            const row = btn.closest('.spec-row');
+            const nameInput = row.querySelector('input[type="text"]');
+            if (nameInput) nameInput.value = '';
         }
     }
 
@@ -152,13 +183,13 @@
         newRow.className = 'spec-row grid grid-cols-12 gap-2 p-3 rounded-xl bg-[#F4F7F5] border border-[#E2E8DD] items-center';
         newRow.innerHTML = `
             <div class="col-span-4">
-                <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Nama Parameter *</label>
-                <input type="text" name="specs[${specIndex}][name]" required
+                <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Nama Parameter</label>
+                <input type="text" name="specs[${specIndex}][name]"
                        class="w-full px-2.5 py-1.5 text-xs rounded border border-[#95A3A4]/40 focus:border-[#4E5340]"
                        placeholder="Misal: RAM (GB)">
             </div>
             <div class="col-span-3">
-                <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Tipe Input *</label>
+                <label class="block text-[10px] font-semibold text-[#575A5E] mb-0.5">Tipe Input</label>
                 <select name="specs[${specIndex}][type]" onchange="toggleOptions(this)"
                         class="w-full px-2 py-1.5 text-xs rounded border border-[#95A3A4]/40 focus:border-[#4E5340]">
                     <option value="text">Teks Bebas</option>
@@ -173,7 +204,7 @@
                        placeholder="Windows 11, Linux, macOS">
             </div>
             <div class="col-span-1 text-center pt-3">
-                <button type="button" onclick="removeSpec(this)" class="text-red-500 hover:text-red-700 font-bold text-base">&times;</button>
+                <button type="button" onclick="removeSpec(this)" class="text-red-500 hover:text-red-700 font-bold text-base" title="Hapus baris">&times;</button>
             </div>
         `;
         container.appendChild(newRow);

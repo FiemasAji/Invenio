@@ -449,4 +449,52 @@ class Prompt3FeatureTest extends TestCase
         $detailResponseB = $this->actingAs($this->adminB)->get("/admin/assets/{$assetA->id}");
         $detailResponseB->assertStatus(404);
     }
+
+    /**
+     * Uji validasi kode duplikat dalam tenant yang sama vs lintas tenant
+     */
+    public function test_master_data_duplicate_code_validation_within_tenant(): void
+    {
+        // 1. Buat Site pertama di Tenant A
+        Site::create(['tenant_id' => $this->tenantA->id, 'code' => 'SITE-JKT', 'name' => 'Jakarta HQ']);
+
+        // Coba buat Site dengan kode sama di Tenant A -> Harusnya gagal validasi
+        $dupResponse = $this->actingAs($this->adminA)->post('/admin/sites', [
+            'code'      => 'SITE-JKT',
+            'name'      => 'Jakarta Duplikat',
+            'is_active' => true,
+        ]);
+        $dupResponse->assertSessionHasErrors('code');
+
+        // Tenant B membuat Site dengan kode SAMA ('SITE-JKT') -> Harusnya BERHASIL (isolasi antar tenant)
+        $tenantBResponse = $this->actingAs($this->adminB)->post('/admin/sites', [
+            'code'      => 'SITE-JKT',
+            'name'      => 'Jakarta Branch Beta',
+            'is_active' => true,
+        ]);
+        $tenantBResponse->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('sites', ['tenant_id' => $this->tenantB->id, 'code' => 'SITE-JKT']);
+    }
+
+    /**
+     * Uji semua halaman master data dapat dirender dengan sukses
+     */
+    public function test_master_data_all_index_and_create_pages_render_successfully(): void
+    {
+        $routes = [
+            '/admin/sites',
+            '/admin/sites/create',
+            '/admin/users',
+            '/admin/users/create',
+            '/admin/categories',
+            '/admin/categories/create',
+            '/admin/types',
+            '/admin/types/create',
+        ];
+
+        foreach ($routes as $route) {
+            $response = $this->actingAs($this->adminA)->get($route);
+            $response->assertStatus(200, "Gagal mengakses rute: {$route}");
+        }
+    }
 }

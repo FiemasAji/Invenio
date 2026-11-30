@@ -1,0 +1,48 @@
+# Prompt & sensitive files - NEVER include
+prompt*.txt
+prompt*
+
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Dependencies (will be installed inside container)
+/vendor
+/node_modules
+
+# IDE & editor files
+.idea
+.vscode
+.cursor
+.zed
+.nova
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker files (no need to copy themselves)
+docker-compose.yml
+Dockerfile
+
+# Local env files
+.env
+.env.backup
+.env.production
+
+# Storage & cache (will be generated)
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+
+# Tests (not needed in production image)
+/tests
+phpunit.xml
+
+# Documentation
+README.md
+AGENTS.md

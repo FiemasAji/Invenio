@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AssetCategory;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AssetCategoryController extends Controller
 {
@@ -32,8 +33,13 @@ class AssetCategoryController extends Controller
 
     public function store(Request $request)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'code'        => ['required', 'string', 'max:50'],
+            'code'        => [
+                'required', 'string', 'max:50',
+                Rule::unique('asset_categories', 'code')->where('tenant_id', $tenantId),
+            ],
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
         ]);
@@ -51,8 +57,13 @@ class AssetCategoryController extends Controller
 
     public function update(Request $request, AssetCategory $category)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'code'        => ['required', 'string', 'max:50'],
+            'code'        => [
+                'required', 'string', 'max:50',
+                Rule::unique('asset_categories', 'code')->where('tenant_id', $tenantId)->ignore($category->id),
+            ],
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
         ]);

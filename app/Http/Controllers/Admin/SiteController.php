@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Site;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SiteController extends Controller
 {
@@ -33,8 +34,13 @@ class SiteController extends Controller
 
     public function store(Request $request)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'code'      => ['required', 'string', 'max:50'],
+            'code'      => [
+                'required', 'string', 'max:50',
+                Rule::unique('sites', 'code')->where('tenant_id', $tenantId),
+            ],
             'name'      => ['required', 'string', 'max:255'],
             'address'   => ['nullable', 'string'],
             'phone'     => ['nullable', 'string', 'max:50'],
@@ -54,8 +60,13 @@ class SiteController extends Controller
 
     public function update(Request $request, Site $site)
     {
+        $tenantId = auth()->user()->tenant_id;
+
         $validated = $request->validate([
-            'code'      => ['required', 'string', 'max:50'],
+            'code'      => [
+                'required', 'string', 'max:50',
+                Rule::unique('sites', 'code')->where('tenant_id', $tenantId)->ignore($site->id),
+            ],
             'name'      => ['required', 'string', 'max:255'],
             'address'   => ['nullable', 'string'],
             'phone'     => ['nullable', 'string', 'max:50'],

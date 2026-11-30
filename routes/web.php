@@ -44,10 +44,10 @@ Route::middleware('auth')->group(function () {
         // ─── 2. Tenant Admin Module ────────────────────────────────────
         Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
             // Master Data (b1, b2, b3)
-            Route::resource('sites', SiteController::class);
-            Route::resource('users', UserController::class);
-            Route::resource('categories', AssetCategoryController::class);
-            Route::resource('types', AssetTypeController::class);
+            Route::resource('sites', SiteController::class)->except(['show']);
+            Route::resource('users', UserController::class)->except(['show']);
+            Route::resource('categories', AssetCategoryController::class)->except(['show']);
+            Route::resource('types', AssetTypeController::class)->except(['show']);
             Route::get('types/{type}/specs', [AssetTypeController::class, 'getSpecs'])->name('types.specs');
 
             // Pengelolaan Inventaris & Mutasi (c1, c2, c3, c4)
