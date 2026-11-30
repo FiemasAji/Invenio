@@ -87,3 +87,14 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 9000
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# ============================================================
+# Stage 4: Self-contained Nginx Web Server
+# ============================================================
+FROM nginx:1.27-alpine AS web
+
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=app /var/www/html/public /var/www/html/public
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
